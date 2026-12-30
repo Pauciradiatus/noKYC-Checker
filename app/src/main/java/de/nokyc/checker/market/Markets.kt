@@ -1,5 +1,6 @@
 package de.nokyc.checker.market
 
+import de.nokyc.checker.core.Fmt
 import de.nokyc.checker.core.Market
 import de.nokyc.checker.core.Methods
 import de.nokyc.checker.core.Offer
@@ -68,9 +69,11 @@ class RoboSats(private val http: Http) {
                 val range = o.optBoolean("has_range")
                 val min = o.optString(if (range) "min_amount" else "amount").toDoubleOrNull() ?: return@mapNotNull null
                 val max = o.optString(if (range) "max_amount" else "amount").toDoubleOrNull() ?: return@mapNotNull null
+                // „bond_size“ ist die Kaution in Prozent und hat nichts mit „premium“ zu tun; sie wird nur angezeigt.
+                val bond = o.optString("bond_size").toDoubleOrNull()?.let { ", Bond (Kaution) " + Fmt.percent(it).removePrefix("+") } ?: ""
                 Offer(Market.ROBOSATS, c.alias + "/" + o.getLong("id"), min, max, o.optString("premium").toDoubleOrNull(),
                     o.optString("price").toDoubleOrNull(), Methods.normalize(listOf(o.optString("payment_method"))),
-                    "$WEB/order/${c.alias}/${o.getLong("id")}", "Koordinator ${c.name}")
+                    "$WEB/order/${c.alias}/${o.getLong("id")}", "Koordinator ${c.name}" + bond)
             }
         }
     }

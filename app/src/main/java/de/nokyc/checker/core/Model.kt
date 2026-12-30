@@ -129,7 +129,7 @@ class OfferFilter(
 
     fun problem(): String? = when {
         minEur != null && maxEur != null && minEur > maxEur -> "Beim Betrag ist Minimum größer als Maximum."
-        minPremium != null && maxPremium != null && minPremium > maxPremium -> "Beim Prämium ist Minimum größer als Maximum."
+        minPremium != null && maxPremium != null && minPremium > maxPremium -> "Beim Premium ist Minimum größer als Maximum."
         else -> null
     }
 }

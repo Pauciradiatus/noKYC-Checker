@@ -6,7 +6,7 @@ import java.util.TreeMap
 class HistoryPoint(val time: Long, val value: Double)
 
 /**
- * Verlauf des Prämiums je Marktplatz (Median aller EUR-Verkaufsangebote einer Prüfung).
+ * Verlauf des Premiums je Marktplatz (Median aller EUR-Verkaufsangebote einer Prüfung).
  * Neue Werte werden angehängt; beim Laden verdichtet: Stundenmittel, nach 60 Tagen Tagesmittel.
  */
 class History(private val file: File?, now: Long = System.currentTimeMillis()) {

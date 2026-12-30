@@ -17,7 +17,7 @@ interface Painter {
     fun width(s: String, bold: Boolean = false): Float
 }
 
-/** Liniendiagramm des Prämiums; eine Kurve je Marktplatz, eine gemeinsame Prozentachse. */
+/** Liniendiagramm des Premiums; eine Kurve je Marktplatz, eine gemeinsame Prozentachse. */
 class PremiumChart(private val history: History, markets: List<Market>, private val from: Long, private val to: Long) {
     private class P(val bucket: Long, val time: Long, val value: Double)
 

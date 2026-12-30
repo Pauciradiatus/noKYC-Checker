@@ -240,7 +240,7 @@ class MainActivity : Activity() {
             addView(ui.pair(number("Minimum", "f_min_eur", "z. B. 100"), number("Maximum", "f_max_eur", "z. B. 1000")), ui.params(10))
             addView(ui.hint("Ein Angebot passt, sobald sich seine Spanne mit deiner überschneidet."), ui.params(8))
         }
-        ui.card(content, "Prämium in Prozent").apply {
+        ui.card(content, "Premium in Prozent").apply {
             addView(ui.pair(number("Minimum", "f_min_prem", "z. B. -5"), number("Maximum", "f_max_prem", "z. B. 4")), ui.params(10))
             addView(ui.hint("Aufschlag zum Marktpreis. Negative Werte sind günstiger als der Markt."), ui.params(8))
         }
@@ -281,7 +281,7 @@ class MainActivity : Activity() {
         filter.addView(custom, ui.params())
         val chips = FlowLayout(this, ui.dp(8))
         filter.addView(chips, ui.params(14))
-        val card = ui.card(content, "Prämium-Verlauf")
+        val card = ui.card(content, "Premium-Verlauf")
         card.addView(ui.hint("Median aller Euro-Verkaufsangebote je Marktplatz, unabhängig von deinem Angebotsfilter. 0 % ist der Marktpreis."), ui.params(4))
         val view = ChartView(this)
         card.addView(view, ui.params(12))
@@ -331,7 +331,7 @@ class MainActivity : Activity() {
                 table.addView(ui.hint("Durchschnitt ${Fmt.percent(v.average())} · niedrigster ${Fmt.percent(v.minOrNull()!!)} · höchster ${Fmt.percent(v.maxOrNull()!!)}"), ui.params(2))
                 summary.add(m.label + " zuletzt " + Fmt.percent(v.last()))
             }
-            view.contentDescription = "Diagramm Prämium-Verlauf. " + summary.joinToString(", ")
+            view.contentDescription = "Diagramm Premium-Verlauf. " + summary.joinToString(", ")
         }
 
         fun controls() {

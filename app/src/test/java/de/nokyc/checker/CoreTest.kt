@@ -92,11 +92,12 @@ class CoreTest {
 
     @Test fun roboSats() {
         val c = RoboSats.coordinators[0]
-        val l = RoboSats.parse("""[{"id":11,"type":1,"currency":2,"amount":null,"has_range":true,"min_amount":"50.00","max_amount":"300.00","payment_method":"Instant SEPA Wise","premium":"3.50","price":51750.0},
+        val l = RoboSats.parse("""[{"id":11,"type":1,"currency":2,"amount":null,"has_range":true,"min_amount":"50.00","max_amount":"300.00","payment_method":"Instant SEPA Wise","is_explicit":false,"premium":"3.50","satoshis":null,"escrow_duration":10800,"bond_size":"8.00","price":51750.0},
             {"id":12,"type":0,"currency":2,"amount":"200","has_range":false,"payment_method":"SEPA","premium":"1"}]""", c)
         assertEquals(1, l.size)
         assertEquals(50.0, l[0].minEur, 0.0)
-        assertEquals(3.5, l[0].premium!!, 0.0)
+        assertEquals(3.5, l[0].premium!!, 0.0) // nicht mit der Kaution (8 %) verwechselt
+        assertTrue(l[0].info, l[0].info.endsWith("Bond (Kaution) 8,00 %"))
         assertEquals(listOf("SEPA Instant", "Wise"), l[0].methods)
     }
 
