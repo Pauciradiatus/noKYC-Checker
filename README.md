@@ -1,3 +1,5 @@
+<img src="docs/icon.svg" width="96" alt="App-Symbol: durchgestrichenes KYC">
+
 # noKYC Checker
 
 Android-App, die Bitcoin-**Verkaufsangebote gegen Euro** auf fünf P2P-Marktplätzen überwacht und meldet, sobald ein Angebot zu deinem Filter passt. Tor und Nostr sind eingebaut, ein eigener Server ist nicht nötig.
@@ -41,7 +43,7 @@ Ohne die Umgebungsvariablen `KEYSTORE` und `KEY_PASS` wird mit dem Debug-Schlüs
 
 ## Stand der Prüfung
 
-Bisq 1 und Bisq Easy wurden gegen den Programmcode der Originalversionen (1.10.13 und 2.1.16) getestet, die übrigen Schnittstellen gegen nachgestellte Server. Version 1.0.0 lief bei der Veröffentlichung noch nicht auf einem echten Gerät und nicht gegen die echten Netze. Auch der Gradle-Bau ist noch nicht erprobt.
+Bisq 1 und Bisq Easy wurden gegen den Programmcode der Originalversionen (1.10.13 und 2.1.16) getestet, die übrigen Schnittstellen gegen nachgestellte Server. Die App lief bisher noch nicht auf einem echten Gerät und nicht gegen die echten Netze. Auch der Gradle-Bau ist noch nicht erprobt.
 
 ## Fremde Bestandteile
 
