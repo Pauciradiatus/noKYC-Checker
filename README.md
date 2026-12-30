@@ -55,6 +55,10 @@ dfc270a2b1e778a676cd53c78f5b550468a9a13904734241cd14186acf6dd8b8  armeabi-v7a
 3eafef07fad71594246e64dc97a412af5d7815025fde1f8dba4a3e9a180c3c58  x86_64
 ```
 
+## Spenden
+
+Bitcoin (Lightning, BIP-353): `₿fringesight85@phoenixwallet.me`
+
 ## Lizenz
 
 MIT, siehe [LICENSE](LICENSE). Das Projekt steht in keiner Verbindung zu den genannten Marktplätzen.

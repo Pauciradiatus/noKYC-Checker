@@ -65,7 +65,7 @@ class MainActivity : Activity() {
         scroll = ScrollView(this).apply { addView(content); clipToPadding = false }
         root.addView(scroll, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         val bar = ui.row().apply { setBackgroundColor(Colors.CARD) }
-        for ((i, name) in listOf("Angebote", "Filter", "Meldungen", "Marktplätze").withIndex()) {
+        for ((i, name) in listOf("Angebote", "Filter", "Meldungen", "Einstellungen").withIndex()) {
             val t = ui.text(name, 13, Colors.DIM, true).apply {
                 gravity = Gravity.CENTER
                 minHeight = ui.dp(56)
@@ -75,7 +75,7 @@ class MainActivity : Activity() {
                 setOnClickListener { show(i) }
             }
             tabs.add(t)
-            bar.addView(t, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            bar.addView(t, LinearLayout.LayoutParams(0, WRAP_CONTENT, name.length + 4f)) // längere Namen bekommen mehr Platz
         }
         root.addView(bar)
         setContentView(root)
@@ -117,7 +117,7 @@ class MainActivity : Activity() {
             0 -> offersTab()
             1 -> filterTab()
             2 -> alertsTab()
-            else -> marketsTab()
+            else -> settingsTab()
         }
         refresh()
         scroll.scrollTo(0, 0)
@@ -344,9 +344,10 @@ class MainActivity : Activity() {
         }.start()
     }
 
-    // ---------------------------------------------------------------- Marktplätze
+    // ---------------------------------------------------------------- Einstellungen
 
-    private fun marketsTab() {
+    private fun settingsTab() {
+        content.addView(ui.text("Marktplätze", 17, Colors.TEXT, true), ui.params(16))
         val lines = HashMap<Market, TextView>()
         for (m in listOf(Market.BISQ1, Market.BISQ_EASY, Market.ROBOSATS, Market.HODLHODL, Market.MOSTRO)) {
             val c = ui.card(content)
@@ -365,6 +366,11 @@ class MainActivity : Activity() {
         }
         val power = ui.column()
         content.addView(power, ui.params())
+        ui.card(content, "Spenden").apply {
+            addView(ui.hint("Gefällt dir die App? Über eine Spende in Bitcoin freut sich der Entwickler."), ui.params(6))
+            addView(ui.text(DONATION, 15, Colors.TEXT, true).apply { setTextIsSelectable(true) }, ui.params(10))
+            addView(ui.button("Adresse kopieren") { copy(DONATION) }, ui.params(12))
+        }
         val log = ui.hint("").apply { setTextIsSelectable(true) }
         ui.card(content, "Protokoll").apply {
             addView(log, ui.params(8))
@@ -415,5 +421,10 @@ class MainActivity : Activity() {
         }
         box.addView(b, ui.params(4))
         return box
+    }
+
+    private companion object {
+        /** Lightning-Adresse nach BIP-353; das ₿ gehört dazu. */
+        const val DONATION = "₿fringesight85@phoenixwallet.me"
     }
 }

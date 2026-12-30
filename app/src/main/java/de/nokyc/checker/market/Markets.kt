@@ -86,7 +86,7 @@ class HodlHodl(private val http: Http) {
             val r = http.get("https://hodlhodl.com/api/v1/offers?filters%5Bside%5D=sell&filters%5Bcurrency_code%5D=EUR" +
                 "&pagination%5Blimit%5D=$PAGE&pagination%5Boffset%5D=$offset")
             if (r.status == 403 || r.status == 429 || r.status == 503) {
-                throw IOException("Hodl Hodl blockt diese Verbindung (HTTP ${r.status}). Unter „Marktplätze“ lässt sich Hodl Hodl ohne Tor abfragen.")
+                throw IOException("Hodl Hodl blockt diese Verbindung (HTTP ${r.status}). Unter „Einstellungen“ lässt sich Hodl Hodl ohne Tor abfragen.")
             }
             if (r.status != 200) throw IOException("HTTP ${r.status}")
             val root = JSONObject(r.body)
