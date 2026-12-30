@@ -3,6 +3,7 @@ package de.nokyc.checker
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import de.nokyc.checker.core.History
 import de.nokyc.checker.core.Market
 import de.nokyc.checker.core.Offer
 import org.json.JSONArray
@@ -26,6 +27,9 @@ object Repo {
     private val states = HashMap<Market, MarketState>()
     private val seen = HashMap<String, Long>()
     private val logLines = ArrayDeque<String>()
+
+    /** Verlauf für die Statistik. */
+    val history by lazy { History(File(app.filesDir, "premium.log")) }
 
     @Volatile var activity: String? = null
         private set
@@ -77,6 +81,7 @@ object Repo {
         val now = System.currentTimeMillis()
         offers[m] = list
         states[m] = MarketState(now, now, list.size, null, note)
+        history.add(m, list, now)
         save()
     }
 

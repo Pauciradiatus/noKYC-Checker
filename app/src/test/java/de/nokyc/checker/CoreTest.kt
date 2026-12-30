@@ -1,5 +1,6 @@
 package de.nokyc.checker
 
+import de.nokyc.checker.core.History
 import de.nokyc.checker.core.Market
 import de.nokyc.checker.core.Methods
 import de.nokyc.checker.core.Offer
@@ -119,5 +120,22 @@ class CoreTest {
         for (bad in listOf("k" to "buy", "f" to "USD", "s" to "in-progress", "network" to "testnet", "expiration" to "999", "y" to "lnp2pbot")) {
             assertNull(bad.toString(), Mostro.parse(event(bad), 50000.0, 1000))
         }
+    }
+
+    @Test fun historyKeepsAndCompacts() {
+        val f = java.io.File.createTempFile("premium", ".log").also { it.delete() }
+        val now = 1_800_000_000_000L / History.DAY * History.DAY
+        fun offers(vararg p: Double?) = p.map { Offer(Market.MOSTRO, "x", 1.0, 1.0, it, null, emptyList(), null) }
+        val h = History(f, now)
+        h.add(Market.MOSTRO, offers(1.0, 9.0, 3.0, null), now - 1000)
+        h.add(Market.MOSTRO, offers(5.0), now - 2000)
+        h.add(Market.MOSTRO, offers(null), now - 3000)
+        for (i in 1..4) h.add(Market.BISQ1, offers(i.toDouble()), now - 100 * History.DAY + i * History.HOUR)
+        assertEquals(3.0, h.range(Market.MOSTRO, now - 1500, now)[0].value, 0.0)
+        f.appendText("kaputt\n")
+        val again = History(f, now)
+        assertEquals(4.0, again.range(Market.MOSTRO, 0, now).single().value, 0.0)
+        assertEquals(2.5, again.range(Market.BISQ1, 0, now).single().value, 0.0)
+        assertEquals(2, f.readLines().size)
     }
 }

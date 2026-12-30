@@ -10,6 +10,7 @@ Die App handelt nicht. Sie liest nur öffentliche Angebote; gekauft wird auf dem
 
 - **Filter:** Betrag in Euro (min./max.), Prämium in Prozent (min./max.), Zahlungsmethoden
 - **Meldungen:** Pop-up mit Ton, E-Mail (SMTP), Telegram-DM (eigener Bot), Nostr-DM (NIP-17, wahlweise zusätzlich NIP-04)
+- **Statistik:** Verlauf des Prämiums je Marktplatz (Median) für Woche, Monat, Jahr oder einen eigenen Zeitraum; aufgezeichnet wird nur auf dem Gerät
 - **Hintergrundprüfung** im einstellbaren Takt, auch nach einem Neustart des Geräts
 - Jedes Angebot wird nur einmal gemeldet; nicht zustellbare Meldungen werden bis zu 24 Stunden lang erneut versucht
 

@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.DatePickerDialog
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -18,6 +19,10 @@ import android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS
 import android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
 import android.provider.Settings.EXTRA_APP_PACKAGE
 import android.provider.Settings.EXTRA_CHANNEL_ID
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -28,18 +33,22 @@ import android.widget.TextView
 import android.widget.Toast
 import de.nokyc.checker.core.Alerts
 import de.nokyc.checker.core.Fmt
+import de.nokyc.checker.core.History
 import de.nokyc.checker.core.Market
 import de.nokyc.checker.core.Methods
 import de.nokyc.checker.core.Offer
+import de.nokyc.checker.core.PremiumChart
 import de.nokyc.checker.crypto.Bech32
 import de.nokyc.checker.crypto.Secp256k1
 import de.nokyc.checker.notify.Channel
 import de.nokyc.checker.notify.Notifier
 import de.nokyc.checker.notify.Telegram
+import de.nokyc.checker.ui.ChartView
 import de.nokyc.checker.ui.Colors
 import de.nokyc.checker.ui.FlowLayout
 import de.nokyc.checker.ui.Ui
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -65,17 +74,19 @@ class MainActivity : Activity() {
         scroll = ScrollView(this).apply { addView(content); clipToPadding = false }
         root.addView(scroll, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         val bar = ui.row().apply { setBackgroundColor(Colors.CARD) }
-        for ((i, name) in listOf("Angebote", "Filter", "Meldungen", "Einstellungen").withIndex()) {
+        for ((i, name) in listOf("Angebote", "Filter", "Statistik", "Meldungen", "Einstellungen").withIndex()) {
             val t = ui.text(name, 13, Colors.DIM, true).apply {
                 gravity = Gravity.CENTER
                 minHeight = ui.dp(56)
                 isClickable = true
                 isFocusable = true
                 maxLines = 1
+                setPadding(ui.dp(3), 0, ui.dp(3), 0)
+                setAutoSizeTextTypeUniformWithConfiguration(7, 13, 1, TypedValue.COMPLEX_UNIT_SP) // fünf Reiter passen auch auf schmale Geräte
                 setOnClickListener { show(i) }
             }
             tabs.add(t)
-            bar.addView(t, LinearLayout.LayoutParams(0, WRAP_CONTENT, name.length + 4f)) // längere Namen bekommen mehr Platz
+            bar.addView(t, LinearLayout.LayoutParams(0, ui.dp(56), name.length + 4f)) // längere Namen bekommen mehr Platz
         }
         root.addView(bar)
         setContentView(root)
@@ -116,7 +127,8 @@ class MainActivity : Activity() {
         when (i) {
             0 -> offersTab()
             1 -> filterTab()
-            2 -> alertsTab()
+            2 -> statsTab()
+            3 -> alertsTab()
             else -> settingsTab()
         }
         refresh()
@@ -259,6 +271,131 @@ class MainActivity : Activity() {
         }, ui.params(16))
     }
 
+    // ---------------------------------------------------------------- Statistik
+
+    private fun statsTab() {
+        val filter = ui.card(content, "Filter")
+        val ranges = FlowLayout(this, ui.dp(8))
+        filter.addView(ranges, ui.params(10))
+        val custom = ui.column()
+        filter.addView(custom, ui.params())
+        val chips = FlowLayout(this, ui.dp(8))
+        filter.addView(chips, ui.params(14))
+        val card = ui.card(content, "Prämium-Verlauf")
+        card.addView(ui.hint("Median aller Euro-Verkaufsangebote je Marktplatz, unabhängig von deinem Angebotsfilter. 0 % ist der Marktpreis."), ui.params(4))
+        val view = ChartView(this)
+        card.addView(view, ui.params(12))
+        val info = ui.hint("")
+        card.addView(info, ui.params(8))
+        val table = ui.card(content, "Werte im Zeitraum")
+
+        val names = linkedMapOf("week" to "Woche", "month" to "Monat", "year" to "Jahr", "custom" to "Individuell")
+        fun dayStart(t: Long) = Calendar.getInstance().apply {
+            timeInMillis = t
+            for (f in listOf(Calendar.HOUR_OF_DAY, Calendar.MINUTE, Calendar.SECOND, Calendar.MILLISECOND)) set(f, 0)
+        }.timeInMillis
+        fun day(key: String, daysAgo: Int): Long = s.prefs.getLong(key, 0L).takeIf { it > 0 } ?: dayStart(System.currentTimeMillis() - daysAgo * History.DAY)
+        fun bounds(): Pair<Long, Long> {
+            val now = System.currentTimeMillis()
+            return when (s.text("stat_range", "week")) {
+                "month" -> now - 30 * History.DAY to now
+                "year" -> now - 365 * History.DAY to now
+                "custom" -> day("stat_from", 14) to Calendar.getInstance().apply { timeInMillis = day("stat_to", 0); add(Calendar.DAY_OF_MONTH, 1) }.timeInMillis
+                else -> now - 7 * History.DAY to now
+            }
+        }
+        fun hidden() = (s.prefs.getStringSet("stat_hidden", emptySet()) ?: emptySet()).toSet()
+        val dates = SimpleDateFormat("dd.MM.yyyy", Locale.GERMANY)
+
+        fun draw() {
+            val (from, to) = bounds()
+            val markets = Market.values().filter { it.name !in hidden() }
+            val chart = PremiumChart(Repo.history, markets, from, to)
+            view.chart = chart
+            view.visibility = if (chart.isEmpty) View.GONE else View.VISIBLE
+            val first = Repo.history.first()
+            info.text = when {
+                markets.isEmpty() -> "Wähle oben mindestens einen Marktplatz."
+                first == null -> "Noch keine Daten. Der Verlauf entsteht ab jetzt mit jeder Prüfung; schalte dafür die Überwachung ein."
+                chart.isEmpty -> "In diesem Zeitraum gibt es keine Daten. Aufgezeichnet wird seit ${dates.format(Date(first))}."
+                else -> "Tippe ins Diagramm, um einzelne Werte zu sehen. Aufgezeichnet wird seit ${dates.format(Date(first))}."
+            }
+            while (table.childCount > 1) table.removeViewAt(1)
+            table.visibility = if (chart.isEmpty) View.GONE else View.VISIBLE
+            val summary = ArrayList<String>()
+            for (m in markets) {
+                val l = Repo.history.range(m, from, to)
+                if (l.isEmpty()) continue
+                val v = l.map { it.value }
+                table.addView(ui.text("", 15, Colors.TEXT, true).apply { text = marked(m, m.label + "  " + Fmt.percent(v.last())) }, ui.params(12))
+                table.addView(ui.hint("Durchschnitt ${Fmt.percent(v.average())} · niedrigster ${Fmt.percent(v.minOrNull()!!)} · höchster ${Fmt.percent(v.maxOrNull()!!)}"), ui.params(2))
+                summary.add(m.label + " zuletzt " + Fmt.percent(v.last()))
+            }
+            view.contentDescription = "Diagramm Prämium-Verlauf. " + summary.joinToString(", ")
+        }
+
+        fun controls() {
+            ranges.removeAllViews()
+            val range = s.text("stat_range", "week")
+            for ((k, n) in names) ranges.addView(ui.chip(n, k == range) { s.set("stat_range", k); controls() })
+            custom.removeAllViews()
+            if (range == "custom") {
+                fun pick(key: String, value: Long) {
+                    val c = Calendar.getInstance().apply { timeInMillis = value }
+                    DatePickerDialog(this, { _, y, mo, d ->
+                        val t = Calendar.getInstance().apply { clear(); set(y, mo, d) }.timeInMillis
+                        val e = s.prefs.edit().putLong(key, t)
+                        // Vertauschte Grenzen angleichen, damit der Zeitraum immer gültig bleibt.
+                        if (key == "stat_from" && t > day("stat_to", 0)) e.putLong("stat_to", t)
+                        if (key == "stat_to" && t < day("stat_from", 14)) e.putLong("stat_from", t)
+                        e.apply()
+                        controls()
+                    }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).apply { datePicker.maxDate = System.currentTimeMillis() }.show()
+                }
+                val a = day("stat_from", 14)
+                val b = day("stat_to", 0)
+                custom.addView(ui.pair(ui.button("Von " + dates.format(Date(a))) { pick("stat_from", a) }, ui.button("Bis " + dates.format(Date(b))) { pick("stat_to", b) }), ui.params(12))
+            }
+            view.clearSelection()
+            draw()
+        }
+        for (m in Market.values()) chips.addView(TextView(this).apply {
+            textSize = 14f
+            gravity = Gravity.CENTER
+            minHeight = ui.dp(44)
+            setPadding(ui.dp(12), ui.dp(8), ui.dp(14), ui.dp(8))
+            isClickable = true
+            isFocusable = true
+            fun paint() {
+                val on = m.name !in hidden()
+                text = marked(m, m.label)
+                setTextColor(if (on) Colors.TEXT else Colors.DIM)
+                background = if (on) ui.shape(Colors.FIELD, 22, PremiumChart.color(m)) else ui.shape(Colors.CARD, 22, Colors.LINE)
+                alpha = if (on) 1f else 0.6f
+                contentDescription = m.label + if (on) ", ausgewählt" else ", nicht ausgewählt"
+            }
+            paint()
+            setOnClickListener {
+                val h = hidden()
+                s.prefs.edit().putStringSet("stat_hidden", if (m.name in h) h - m.name else h + m.name).apply()
+                paint()
+                view.clearSelection()
+                draw()
+            }
+        })
+        controls()
+        var last = Market.values().sumOf { Repo.state(it).lastOk }
+        refresh = {
+            val now = Market.values().sumOf { Repo.state(it).lastOk }
+            if (now != last) { last = now; draw() }
+        }
+    }
+
+    /** Text mit vorangestelltem Farbzeichen des Marktplatzes. */
+    private fun marked(m: Market, t: String) = SpannableString(PremiumChart.symbol(m) + "  " + t).apply {
+        setSpan(ForegroundColorSpan(PremiumChart.color(m)), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+
     // ---------------------------------------------------------------- Meldungen
 
     private fun alertsTab() {
@@ -377,6 +514,7 @@ class MainActivity : Activity() {
             addView(ui.button("Protokoll kopieren") { copy(TorManager.statusText() + "\n" + Repo.logText()) }, ui.params(12))
         }
         content.addView(ui.hint("Version " + packageManager.getPackageInfo(packageName, 0).versionName), ui.params(16))
+        content.addView(ui.text("Steuern sind Raub", 12, 0xFF6F7887.toInt()).apply { gravity = Gravity.CENTER }, ui.params(28))
         var powerShown: Boolean? = null
         refresh = {
             for ((m, t) in lines) {
