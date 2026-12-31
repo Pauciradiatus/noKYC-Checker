@@ -1,0 +1,25 @@
+repository: https://github.com/Pauciradiatus/noKYC-Checker
+release_source: https://github.com/Pauciradiatus/noKYC-Checker
+match: '^noKYC-Checker-.*\.apk$'
+
+name: noKYC Checker
+summary: Alerts you when a Bitcoin sell offer on a P2P marketplace matches your filter
+description: |
+  Watches **offers to sell Bitcoin for euros** on Bisq 1, Bisq Easy, RoboSats, Hodl Hodl and Mostro and alerts you as soon as one matches your filter. Tor and Nostr are built in, and you don't need a server of your own.
+
+  - Filter by amount, premium and payment method
+  - Alerts as a pop-up with sound, by email, Telegram or Nostr DM
+  - Premium history per marketplace, recorded only on your device
+  - No account, no analytics, no ads
+
+  The app does not trade. It only reads public offers.
+
+  **Please note:** the interface is currently in German only, and only offers priced in euros are covered. This is an early release.
+license: MIT
+website: https://github.com/Pauciradiatus/noKYC-Checker
+tags: [bitcoin, p2p, nostr, tor, privacy]
+
+icon: ./docs/icon.png
+release_notes: ./CHANGELOG.md
+supported_nips: ["01", "04", "17", "44", "59", "69"]
+metadata_sources: []
