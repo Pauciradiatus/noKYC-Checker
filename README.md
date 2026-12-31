@@ -1,54 +1,58 @@
-<img src="docs/icon.svg" width="96" alt="App-Symbol: durchgestrichenes KYC">
+<img src="docs/icon.svg" width="96" alt="App icon: KYC crossed out like a prohibition sign">
 
 # noKYC Checker
 
-Android-App, die Bitcoin-**Verkaufsangebote gegen Euro** auf fünf P2P-Marktplätzen überwacht und meldet, sobald ein Angebot zu deinem Filter passt. Tor und Nostr sind eingebaut, ein eigener Server ist nicht nötig.
+**English** · [Deutsch](README.de.md)
 
-Die App handelt nicht. Sie liest nur öffentliche Angebote; gekauft wird auf dem jeweiligen Marktplatz.
+Android app that watches **offers to sell Bitcoin for euros** on five P2P marketplaces and alerts you as soon as one matches your filter. Tor and Nostr are built in, and you don't need a server of your own.
 
-## Funktionen
+The app does not trade. It only reads public offers; you buy on the marketplace itself.
 
-- **Filter:** Betrag in Euro (min./max.), Premium in Prozent (min./max.), Zahlungsmethoden
-- **Meldungen:** Pop-up mit Ton, E-Mail (SMTP), Telegram-DM (eigener Bot), Nostr-DM (NIP-17, wahlweise zusätzlich NIP-04)
-- **Statistik:** Verlauf des Premiums je Marktplatz (Median) für Woche, Monat, Jahr oder einen eigenen Zeitraum; aufgezeichnet wird nur auf dem Gerät
-- **Hintergrundprüfung** im einstellbaren Takt, auch nach einem Neustart des Geräts
-- Jedes Angebot wird nur einmal gemeldet; nicht zustellbare Meldungen werden bis zu 24 Stunden lang erneut versucht
+> The app's interface is currently in German only, and it only covers offers priced in euros (EUR).
 
-## Marktplätze
+## Features
 
-| Marktplatz | Abfrage |
+- **Filter:** amount in euros (min/max), premium in percent (min/max), payment methods
+- **Alerts:** pop-up with sound, email (SMTP), Telegram DM (through your own bot), Nostr DM (NIP-17, optionally NIP-04 as well)
+- **Statistics:** premium history per marketplace (median) for a week, a month, a year or a custom period, recorded only on your device
+- **Background checks** at an interval you choose, resumed after the device restarts
+- Each offer is reported only once; alerts that can't be delivered are retried for up to 24 hours
+
+## Marketplaces
+
+| Marketplace | How offers are fetched |
 | --- | --- |
-| Bisq 1 | Direkt im Bisq-P2P-Netz: Anfrage an einen Seed-Node über Tor. Die öffentliche Markt-Schnittstelle lieferte im Dezember 2026 nur leere Listen. |
-| Bisq Easy | Direkt im Bisq-2-P2P-Netz über Tor (Anmeldung, Arbeitsnachweis, Bestandsabgleich). Der erste Abgleich lädt viele Daten. |
-| RoboSats | Orderbücher der Koordinatoren über deren Onion-Adressen |
-| Hodl Hodl | Öffentliche REST-Schnittstelle, über Tor oder wahlweise direkt |
-| Mostro | Signierte Angebote auf Nostr-Relays (NIP-69) |
+| Bisq 1 | Directly from the Bisq P2P network, by asking a seed node over Tor. In December 2026 the public market API returned only empty lists. |
+| Bisq Easy | Directly from the Bisq 2 P2P network over Tor (handshake, proof of work, inventory sync). The first sync downloads a lot of data. |
+| RoboSats | Order books of the coordinators through their onion addresses |
+| Hodl Hodl | Public REST API, over Tor or optionally without it |
+| Mostro | Signed offers on Nostr relays (NIP-69) |
 
-Ein Betrag passt, sobald sich die Spanne des Angebots mit der gesuchten Spanne überschneidet. Das Premium stammt vom Angebot selbst oder wird bei Festpreisen aus dem Marktkurs berechnet (mempool.space, ersatzweise Kraken, Coinbase oder RoboSats).
+An amount matches when the offer's range overlaps the range you are looking for. The premium comes from the offer itself or, for fixed-price offers, is calculated from the market price (mempool.space, with Kraken, Coinbase and RoboSats as fallbacks).
 
-## Datenschutz
+## Privacy
 
-- Alle Verbindungen laufen über den eingebauten Tor-Client, getrennt nach Dienst. Ausnahmen: E-Mail wird standardmäßig direkt versendet, und Hodl Hodl lässt sich ohne Tor abfragen. Beides ist in der App einstellbar.
-- Passwort, Bot-Token und Nostr-Schlüssel liegen verschlüsselt auf dem Gerät (Android Keystore). Es gibt keine Backups in die Cloud, keine Statistik und keine Werbung.
-- Telegram-Nachrichten sind nicht Ende-zu-Ende-verschlüsselt, und Telegram kennt den Empfänger. Wer das vermeiden will, nutzt Nostr.
+- All connections go through the built-in Tor client, isolated per service. There are two exceptions: email is sent directly by default, and Hodl Hodl can be queried without Tor. You can change both in the app.
+- Your email password, bot token and Nostr key are stored encrypted on the device (Android Keystore). There are no cloud backups, no analytics and no ads.
+- Telegram messages are not end-to-end encrypted, and Telegram knows who receives them. Use Nostr if you want to avoid that.
 
-## Bauen
+## Building
 
-Mit Android Studio oder Gradle (JDK 17, Gradle 8.9 oder neuer):
+With Android Studio or Gradle (JDK 17, Gradle 8.9 or later):
 
 ```
 gradle :app:testDebugUnitTest :app:assembleRelease
 ```
 
-Ohne die Umgebungsvariablen `KEYSTORE` und `KEY_PASS` wird mit dem Debug-Schlüssel signiert. `scripts/build-offline.sh` baut die APK ohne Google- und Maven-Server.
+Without the environment variables `KEYSTORE` and `KEY_PASS`, the APK is signed with the debug key. `scripts/build-offline.sh` builds the APK without Google or Maven servers.
 
-## Stand der Prüfung
+## Testing status
 
-Bisq 1 und Bisq Easy wurden gegen den Programmcode der Originalversionen (1.10.13 und 2.1.16) getestet, die übrigen Schnittstellen gegen nachgestellte Server. Systematische Tests auf echten Geräten und gegen die echten Netze stehen noch aus.
+Bisq 1 and Bisq Easy were tested against the code of the original releases (1.10.13 and 2.1.16), the other interfaces against simulated servers. Systematic testing on real devices and against the live networks is still to be done.
 
-## Fremde Bestandteile
+## Third-party components
 
-`libtor.so` 0.4.9.9.1 aus [tor-android](https://github.com/guardianproject/tor-android) des Guardian Project (Lizenzen siehe dort). SHA-256:
+`libtor.so` 0.4.9.9.1 from the Guardian Project's [tor-android](https://github.com/guardianproject/tor-android) (see there for licenses). SHA-256:
 
 ```
 8b10fb4e32448dfe253663327aa8919699c6bca98977734af5ba7dd016cedf14  arm64-v8a
@@ -56,10 +60,10 @@ dfc270a2b1e778a676cd53c78f5b550468a9a13904734241cd14186acf6dd8b8  armeabi-v7a
 3eafef07fad71594246e64dc97a412af5d7815025fde1f8dba4a3e9a180c3c58  x86_64
 ```
 
-## Spenden
+## Donations
 
 Bitcoin (Lightning, BIP-353): `₿fringesight85@phoenixwallet.me`
 
-## Lizenz
+## License
 
-MIT, siehe [LICENSE](LICENSE). Das Projekt steht in keiner Verbindung zu den genannten Marktplätzen.
+MIT, see [LICENSE](LICENSE). This project is not affiliated with any of the marketplaces listed above.
